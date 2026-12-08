@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prove it – check an idea before you build it</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef4f0;--grid:rgba(22,48,43,.07);--card:#ffffff;--ink:#16302b;--muted:#516661;--line:#cfdcd5;
+  --lime:#c8f169;--lime-ink:#16302b;--pink:#d6336c;--ok:#1f7a4d;--warn:#b25b00;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#0f1f1c;--grid:rgba(200,241,105,.05);--card:#17302b;--ink:#eaf4ee;--muted:#9fb7ae;--line:#2c4a43;--pink:#ff7aa5;--ok:#7fe0a8;--warn:#ffb25e;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#0f1f1c;--grid:rgba(200,241,105,.05);--card:#17302b;--ink:#eaf4ee;--muted:#9fb7ae;--line:#2c4a43;--pink:#ff7aa5;--ok:#7fe0a8;--warn:#ffb25e;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:400 16px/1.55 Figtree,system-ui,sans-serif;background-color:var(--bg);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:28px 28px}
+.wrap{max-width:720px;margin:0 auto;padding:26px 18px 70px}
+h1{font:800 clamp(38px,9vw,60px)/1 Unbounded,system-ui,sans-serif;letter-spacing:-.03em;margin:0 0 8px}
+h1 u{text-decoration:none;background:linear-gradient(transparent 62%,var(--lime) 62% 92%,transparent 92%)}
+h2{font:500 22px/1.2 Unbounded,sans-serif;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 20px;max-width:50ch}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.steps button{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:6px 12px;font:500 14px Figtree,sans-serif;cursor:pointer}
+.steps button[aria-current="step"]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.steps button.done{color:var(--ok);border-color:var(--ok)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+.card p.hint{color:var(--muted);font-size:14px;margin:0 0 12px}
+label{display:grid;gap:5px;font-weight:600;font-size:15px;margin-bottom:12px}
+label span.s{font-weight:400;color:var(--muted);font-size:14px}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-width:0}
+textarea{min-height:76px;resize:vertical}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1 1 120px}
+.nav{display:flex;gap:10px;justify-content:space-between;margin-top:6px}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:11px 20px;font:600 15px Figtree,sans-serif;cursor:pointer}
+.btn.main{background:var(--lime);color:var(--lime-ink);border-color:var(--lime)}
+.rung{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.rung:first-of-type{border-top:0}
+.rung input{width:22px;height:22px;margin-top:2px;flex:none;accent-color:#2f8f5b}
+.rung b{display:block}.rung small{color:var(--muted)}
+.meter{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0 4px}
+.meter i{display:block;height:100%;background:var(--ok)}
+.a{display:grid;grid-template-columns:1fr 84px 84px auto;gap:8px;align-items:center;margin-bottom:8px}
+.a .h{font-size:12px;color:var(--muted)}
+.a button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:20px;line-height:1}
+@media (max-width:560px){.a{grid-template-columns:1fr 1fr auto}.a input.t{grid-column:1/-1}}
+.risk{border-left:5px solid var(--pink);padding-left:12px}
+.verdict{border:2px solid var(--ink);border-radius:16px;padding:20px;background:var(--card)}
+.verdict .big{font:800 clamp(26px,6vw,36px)/1.1 Unbounded,sans-serif;margin:4px 0 10px}
+.pill{display:inline-block;background:var(--lime);color:var(--lime-ink);border-radius:999px;padding:3px 12px;font-weight:600;font-size:14px}
+.roast{border:1px dashed var(--pink);border-radius:12px;padding:12px 14px;margin-top:12px}
+.roast li{margin:4px 0}
+.res{margin-top:10px;font-weight:600}
+.res.ok{color:var(--ok)}.res.no{color:var(--pink)}.res.mid{color:var(--warn)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Prove <u>it</u>.</h1>
+  <p class="sub">Know what to build before you build it. Six short steps take a rough idea to an honest verdict and one cheap test to run next.</p>
+  <div class="steps" id="steps" role="navigation" aria-label="Steps"></div>
+  <main id="main"></main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+  var KEY="proveit-v1";
+  var ST=[["idea","Idea"],["problem","Problem"],["evidence","Proof"],["risks","Risks"],["test","Test"],["verdict","Verdict"]];
+  var RUNGS=[["People complain","You have real quotes, in their own words, from at least 5 people who aren’t your friends."],["People work around it","They already spend time or money on a clumsy fix: spreadsheets, group chats, paid tools."],["People sign up","Strangers gave an email or number after seeing only the idea."],["People commit","A pre-order, a deposit or a signed letter of intent."],["People pay","Money changed hands for the real thing."]];
+  var LABEL=["Just an idea"].concat(RUNGS.map(function(r){return r[0]}));
+  var blank=function(){return {idea:"",who:"",workaround:"",last:"",rungs:[false,false,false,false,false],as:[{t:"",imp:2,unc:2}],test:{how:"",n:"",pass:"",fail:"",when:""},result:""}};
+  var S=blank(),step="idea";
+  try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&p.rungs&&p.as&&p.test)S=p}}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  var $=function(s){return document.querySelector(s)},main=$("#main");
+  function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove("show")},1800)}
+  function rung(){var n=0;while(n<5&&S.rungs[n])n++;return n}
+  function risky(){var best=-1,r=null;S.as.forEach(function(a){if(!a.t.trim())return;var sc=a.imp*a.unc;if(sc>best){best=sc;r=a}});return r}
+  function done(k){
+    if(k==="idea")return S.idea.trim().length>3;
+    if(k==="problem")return S.workaround.trim().length>3;
+    if(k==="evidence")return rung()>0;
+    if(k==="risks")return !!risky();
+    if(k==="test")return !!(S.test.how.trim()&&S.test.pass!=="");
+    return false;
+  }
+  function tf(label,path,val,hint,ta,ph){
+    var inp=ta?'<textarea data-f="'+path+'" placeholder="'+esc(ph||"")+'">'+esc(val)+'</textarea>':'<input data-f="'+path+'" value="'+esc(val)+'" placeholder="'+esc(ph||"")+'">';
+    return '<label>'+label+(hint?'<span class="s">'+hint+'</span>':'')+inp+'</label>';
+  }
+  function navBtns(k){
+    var i=ST.map(function(s){return s[0]}).indexOf(k);
+    return '<div class="nav">'+(i>0?'<button class="btn" data-go="'+ST[i-1][0]+'">Back</button>':'<span></span>')+(i<ST.length-1?'<button class="btn main" data-go="'+ST[i+1][0]+'">Next: '+ST[i+1][1]+'</button>':'')+'</div>';
+  }
+  function vIdea(){return '<div class="card"><h2>What’s the idea?</h2><p class="hint">Messy is fine. Say it the way you’d tell a friend.</p>'+
+    tf("Your idea in one or two lines","idea",S.idea,"",true,"An app that…")+
+    tf("Who is it for?","who",S.who,"Be specific enough to find ten of them this week.",false,"e.g. first-year students living in hostels")+'</div>'+navBtns("idea")}
+  function vProblem(){return '<div class="card"><h2>What problem is under it?</h2><p class="hint">Real problems already have a clumsy fix. Find it.</p>'+
+    tf("What do they do about it today?","workaround",S.workaround,"Even “nothing” is an answer. Say what it costs them in time or money.",true,"They ask in group chats, then still pick wrong…")+
+    tf("Last time it happened, what exactly went wrong?","last",S.last,"A specific recent moment beats a general feeling.",true,"Last Tuesday, I…")+'</div>'+navBtns("problem")}
+  function vEvidence(){
+    var n=rung();
+    return '<div class="card"><h2>How strong is your proof?</h2><p class="hint">Tick only what you can show. The ladder counts from the bottom, so a rung only counts if the ones below it are ticked.</p>'+
+    RUNGS.map(function(r,i){return '<div class="rung"><input type="checkbox" id="r'+i+'" data-r="'+i+'"'+(S.rungs[i]?' checked':'')+'><label for="r'+i+'" style="margin:0"><b>'+(i+1)+'. '+r[0]+'</b><small style="font-weight:400">'+r[1]+'</small></label></div>'}).join("")+
+    '<div class="meter" aria-hidden="true"><i style="width:'+(n*20)+'%"></i></div><b>Your rung: '+n+' of 5 · '+LABEL[n]+'</b></div>'+navBtns("evidence")}
+  function vRisks(){
+    var r=risky();
+    return '<div class="card"><h2>What has to be true?</h2><p class="hint">List the beliefs your idea rests on. Rate how much each one matters and how unsure you are. The risky one gets tested first.</p>'+
+    '<div class="a"><span class="h">Belief</span><span class="h">Matters (1-3)</span><span class="h">Unsure (1-3)</span><span></span></div>'+
+    S.as.map(function(a,i){return '<div class="a"><input class="t" data-a="'+i+'.t" value="'+esc(a.t)+'" placeholder="e.g. Students will add a place after using it once" aria-label="Belief '+(i+1)+'"><select data-a="'+i+'.imp" aria-label="How much it matters">'+[1,2,3].map(function(v){return '<option'+(a.imp===v?' selected':'')+'>'+v+'</option>'}).join("")+'</select><select data-a="'+i+'.unc" aria-label="How unsure you are">'+[1,2,3].map(function(v){return '<option'+(a.unc===v?' selected':'')+'>'+v+'</option>'}).join("")+'</select><button data-rmA="'+i+'" aria-label="Remove belief">×</button></div>'}).join("")+
+    (S.as.length<6?'<button class="btn" data-addA="1">Add a belief</button>':'')+'</div>'+
+    (r?'<div class="card risk"><b>Riskiest belief</b><p style="margin:4px 0 0">'+esc(r.t)+'</p></div>':'')+navBtns("risks")}
+  function vTest(){
+    var r=risky();
+    return '<div class="card"><h2>Pick one cheap test</h2><p class="hint">'+(r?'Test this belief: <b>'+esc(r.t)+'</b>':'Go back and write at least one belief first.')+'</p>'+
+    tf("What will you do?","test.how",S.test.how,"The smallest real-world thing: DM 20 people, share a signup page, run 5 interviews.",true,"Send the idea to 20 students and ask them to sign up")+
+    '<div class="row">'+tf("How many people?","test.n",S.test.n,"",false,"20")+tf("Pass if at least","test.pass",S.test.pass,"Write this before you run it.",false,"8")+tf("Fail if at most","test.fail",S.test.fail,"",false,"3")+'</div>'+
+    tf("Run it by","test.when",S.test.when,"",false,"e.g. next Sunday")+'</div>'+navBtns("test")}
+  function roast(){
+    var o=[];
+    if(!S.rungs[0])o.push("You have no real quotes yet. Right now this is your opinion, not evidence.");
+    else if(!S.rungs[1])o.push("Nobody is working around this today. That usually means it isn’t painful enough to pay for or switch for.");
+    if(S.who.trim().length<8)o.push("“Who it’s for” is too vague to find ten of them this week.");
+    if(!risky())o.push("You haven’t written down what has to be true, so you can’t know what could kill the idea.");
+    if(S.test.pass==="")o.push("You haven’t set a pass line, so any result will look like success.");
+    if(S.workaround.trim().length<4)o.push("You don’t know what people do instead today. That’s the thing you’re competing with.");
+    if(o.length<2)o.push("Even with proof, ask who pays and how you reach them cheaply. Many good ideas die at distribution.");
+    return o.slice(0,3);
+  }
+  function verdictText(n){return n<=1?"Not proven yet. Don’t build. Find proof that people already work around this.":n===2?"Promising. Real people spend effort on this. Run your test before building.":n===3?"Early demand. Strangers raised a hand. Test whether they’ll commit.":"Strong. People put something on the line. Build the smallest version."}
+  function resultHtml(){
+    var res=parseFloat(S.result),pass=parseFloat(S.test.pass),fail=parseFloat(S.test.fail);
+    if(isNaN(res)||isNaN(pass))return '';
+    if(res>=pass)return '<div class="res ok">Passed: '+res+' met your line of '+pass+'. Move up one rung and run a harder test, like asking for a commitment.</div>';
+    if(!isNaN(fail)&&res<=fail)return '<div class="res no">Failed: '+res+' is at or under your line of '+fail+'. Don’t build. Change the problem, the audience, or the idea.</div>';
+    return '<div class="res mid">In between: '+res+' is neither a pass nor a fail. Tighten the test and run it again with a clearer ask.</div>';
+  }
+  function cardText(){
+    var n=rung(),r=risky();
+    return "PROVE IT: VERDICT CARD\nIdea: "+S.idea.trim()+"\nFor: "+S.who.trim()+"\nWhat they do today: "+S.workaround.trim()+"\nProof: rung "+n+" of 5 ("+LABEL[n]+")\nRiskiest belief: "+(r?r.t:"(none yet)")+"\nTest: "+S.test.how.trim()+(S.test.n?" ("+S.test.n+" people)":"")+"\nPass if at least: "+S.test.pass+" | Fail if at most: "+S.test.fail+"\nRun by: "+S.test.when+"\nVerdict: "+verdictText(n);
+  }
+  function vVerdict(){
+    var n=rung(),r=risky();
+    return '<div class="verdict"><span class="pill">Rung '+n+' of 5 · '+LABEL[n]+'</span><div class="big">'+verdictText(n).split(". ")[0].replace(/\.$/,"")+'.</div><p style="margin:0 0 8px">'+esc(verdictText(n).split(". ").slice(1).join(". "))+'</p>'+
+    '<p style="margin:10px 0 2px"><b>Idea</b><br>'+(esc(S.idea)||"<i>Not written yet</i>")+'</p>'+
+    '<p style="margin:10px 0 2px"><b>Riskiest belief</b><br>'+(r?esc(r.t):"<i>Not written yet</i>")+'</p>'+
+    '<p style="margin:10px 0 2px"><b>Next test</b><br>'+(S.test.how.trim()?esc(S.test.how)+' Pass at '+esc(S.test.pass)+' or more, fail at '+esc(S.test.fail)+' or fewer.':"<i>Not set yet</i>")+'</p></div>'+
+    '<div class="card" style="margin-top:14px"><h2>I ran the test</h2><p class="hint">Enter the number you got and I’ll read it against the line you set before.</p><label>Result<input type="number" data-f="result" value="'+esc(S.result)+'" placeholder="e.g. 6"></label><div id="resOut">'+resultHtml()+'</div></div>'+
+    '<div class="card"><button class="btn" id="roast">Roast it</button><div id="roastOut"></div></div>'+
+    '<div class="card"><h2>Share the card</h2><textarea id="cardTxt" readonly style="min-height:150px">'+esc(cardText())+'</textarea><p style="margin:10px 0 0" class="row"><button class="btn main" id="copy" style="flex:0 0 auto">Copy text</button><button class="btn" id="reset" style="flex:0 0 auto">Start over</button></p></div>'+navBtns("verdict");
+  }
+  function render(keep){
+    $("#steps").innerHTML=ST.map(function(s){return '<button data-go="'+s[0]+'"'+(s[0]===step?' aria-current="step"':'')+(s[0]!==step&&done(s[0])?' class="done"':'')+'>'+s[1]+'</button>'}).join("");
+    main.innerHTML=({idea:vIdea,problem:vProblem,evidence:vEvidence,risks:vRisks,test:vTest,verdict:vVerdict})[step]();
+    if(!keep)window.scrollTo(0,0);
+  }
+  function go(k){step=k;if(location.hash!=="#"+k)location.hash=k;render()}
+  function setPath(path,v){var p=path.split("."),o=S;for(var i=0;i<p.length-1;i++)o=o[p[i]];o[p[p.length-1]]=v}
+  document.addEventListener("input",function(e){
+    var t=e.target;
+    if(t.dataset.f){setPath(t.dataset.f,t.value);save();if(t.dataset.f==="result"){$("#resOut").innerHTML=resultHtml()}}
+    else if(t.dataset.a){var q=t.dataset.a.split("."),a=S.as[+q[0]];a[q[1]]=q[1]==="t"?t.value:+t.value;save()}
+  });
+  document.addEventListener("change",function(e){
+    var t=e.target;
+    if(t.dataset.r!==undefined){S.rungs[+t.dataset.r]=t.checked;save();render(true)}
+    else if(t.dataset.a&&t.tagName==="SELECT"){var q=t.dataset.a.split(".");S.as[+q[0]][q[1]]=+t.value;save()}
+  });
+  document.addEventListener("click",function(e){
+    var t=e.target.closest("button");if(!t)return;var d=t.dataset;
+    if(d.go){go(d.go);return}
+    if(d.adda){S.as.push({t:"",imp:2,unc:2});save();render(true);return}
+    if(d.rma!==undefined){S.as.splice(+d.rma,1);if(!S.as.length)S.as.push({t:"",imp:2,unc:2});save();render(true);return}
+    if(t.id==="roast"){$("#roastOut").innerHTML='<div class="roast"><b>The strongest honest case against it</b><ol>'+roast().map(function(x){return '<li>'+esc(x)+'</li>'}).join("")+'</ol></div>';return}
+    if(t.id==="copy"){var ta=$("#cardTxt");ta.focus();ta.select();var ok=false;try{ok=navigator.clipboard&&navigator.clipboard.writeText(ta.value)}catch(x){}toast(ok?"Copied":"Text selected. Copy it with your device’s copy command.");return}
+    if(t.id==="reset"){if(t.dataset.sure){S=blank();save();go("idea");toast("Started over")}else{t.dataset.sure="1";t.textContent="Tap again to erase everything"}}
+  });
+  window.addEventListener("hashchange",function(){var h=location.hash.slice(1);if(ST.some(function(s){return s[0]===h})&&h!==step){step=h;render()}});
+  var h0=location.hash.slice(1);if(ST.some(function(s){return s[0]===h0}))step=h0;
+  render();
+})();
+</script>
+</body>
+</html>

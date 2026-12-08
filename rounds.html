@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rounds – medicine and appointment reminders for care homes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f1f6f7;--card:#ffffff;--ink:#12303a;--muted:#4d6670;--line:#cddbe0;
+  --pri:#0b6e75;--pri-ink:#ffffff;--bad:#c63d2b;--bad-bg:#fdeae6;--now:#9a5b00;--now-bg:#fff2d6;--ok:#23794c;--ok-bg:#e3f4ea;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#0e1d22;--card:#15303a;--ink:#edf5f7;--muted:#a3bcc4;--line:#2a4a55;--pri:#4fc3cb;--pri-ink:#0e1d22;--bad:#ff8c7a;--bad-bg:#3d2320;--now:#ffc15e;--now-bg:#3b3015;--ok:#7fdfa6;--ok-bg:#163527;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#0e1d22;--card:#15303a;--ink:#edf5f7;--muted:#a3bcc4;--line:#2a4a55;--pri:#4fc3cb;--pri-ink:#0e1d22;--bad:#ff8c7a;--bad-bg:#3d2320;--now:#ffc15e;--now-bg:#3b3015;--ok:#7fdfa6;--ok-bg:#163527;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:400 17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif}
+body.large{font-size:21px}
+.wrap{max-width:760px;margin:0 auto;padding:22px 16px 70px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+h1{font:700 clamp(34px,8vw,48px)/1 "Atkinson Hyperlegible",sans-serif;letter-spacing:-.02em;margin:0}
+h1 i{font-style:normal;color:var(--pri)}
+h2{font:700 21px/1.2 "Atkinson Hyperlegible",sans-serif;margin:20px 0 10px}
+.sub{color:var(--muted);margin:4px 0 16px;max-width:52ch}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+nav button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 14px;font:700 16px "Atkinson Hyperlegible",sans-serif;cursor:pointer;min-height:46px}
+nav button[aria-current="page"]{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid var(--now);outline-offset:2px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
+.banner{border-radius:14px;padding:12px 16px;margin-bottom:12px;font-weight:700}
+.banner.bad{background:var(--bad-bg);color:var(--bad);border:2px solid var(--bad)}
+.banner.good{background:var(--ok-bg);color:var(--ok);border:2px solid var(--ok)}
+.job{display:grid;grid-template-columns:92px 1fr;gap:6px 14px;background:var(--card);border:2px solid var(--line);border-left-width:8px;border-radius:16px;padding:14px;margin-bottom:10px}
+.job.overdue{border-color:var(--bad);background:var(--bad-bg)}
+.job.due{border-color:var(--now);background:var(--now-bg)}
+.job.done,.job.skipped{opacity:.8}
+.job.done{border-left-color:var(--ok)}
+.time{font-weight:700;font-size:1.25em;line-height:1.15}
+.who{font-weight:700}
+.meta{color:var(--muted);font-size:.9em}
+.acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.btn{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px 18px;font:700 16px "Atkinson Hyperlegible",sans-serif;cursor:pointer;min-height:48px}
+.btn.main{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
+.btn.sm{min-height:38px;padding:6px 12px;font-size:14px}
+.b{display:inline-block;border-radius:999px;padding:2px 10px;font-size:.8em;font-weight:700;margin-left:6px;border:2px solid currentColor}
+.b.bad{color:var(--bad)}.b.now{color:var(--now)}.b.ok{color:var(--ok)}.b.mid{color:var(--muted)}
+.empty{border:2px dashed var(--line);border-radius:14px;padding:18px;color:var(--muted)}
+label{display:grid;gap:5px;font-weight:700;font-size:15px;margin-bottom:12px}
+label small{font-weight:400;color:var(--muted)}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-width:0;min-height:46px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 110px}
+.err{color:var(--bad);font-weight:700;min-height:1.2em}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 16px;font:700 16px "Atkinson Hyperlegible",sans-serif;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--pri);color:var(--pri-ink);border-color:var(--pri)}
+.big .job{grid-template-columns:1fr;border-left-width:10px;padding:18px}
+.big .time{font-size:2em}
+.big .lbl{font-size:1.5em;font-weight:700;line-height:1.25}
+.big .btn{font-size:20px;min-height:60px;padding:12px 26px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px}
+.stat b{display:block;font-size:30px;line-height:1}
+.stat span{color:var(--muted);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left}
+.scroll{overflow-x:auto}
+.note{color:var(--muted);font-size:14px;max-width:62ch}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+.ov{position:fixed;inset:0;z-index:50;background:rgba(10,25,30,.85);display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+.ov[hidden]{display:none}
+.ovc{background:var(--card);border:4px solid var(--now);border-radius:20px;max-width:560px;width:100%;padding:20px;max-height:90vh;overflow:auto}
+.ovc h2{margin:0 0 12px;font-size:30px}
+.ovi{border:2px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.ovi .time{font-size:1.7em}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><h1>Rounds<i>.</i></h1><button class="btn sm" id="size" aria-pressed="false">Larger text</button></div>
+  <p class="sub">Medicine and appointment reminders for care staff. See what’s due, mark it done, and catch what was missed.</p>
+  <nav aria-label="Sections">
+    <button data-view="today">Today</button>
+    <button data-view="resident">Resident view</button>
+    <button data-view="residents">Residents</button>
+    <button data-view="message">Send</button>
+    <button data-view="insights">Insights</button>
+  </nav>
+  <main id="main"></main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="ov" id="ov" role="alertdialog" aria-modal="true" aria-labelledby="ovt" hidden><div class="ovc"><h2 id="ovt">Due now</h2><div id="ovl"></div><div class="acts"><button class="btn" data-silence="1">Silence for 5 minutes</button></div></div></div>
+<script>
+(function(){
+  var KEY="rounds-v1",GRACE=30;
+  var S={res:[],items:[],log:{},large:false,sel:null};
+  var view="today";
+  try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&p.res&&p.items)S=p}}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  var $=function(s){return document.querySelector(s)},main=$("#main");
+  function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove("show")},1800)}
+  function pad(n){return n<10?"0"+n:""+n}
+  function ymd(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+  function dayOff(k){var d=new Date();d.setDate(d.getDate()+k);return ymd(d)}
+  function fmtT(d){var h=d.getHours(),m=d.getMinutes();return (h%12||12)+":"+pad(m)+" "+(h<12?"AM":"PM")}
+  function resOf(id){return S.res.filter(function(r){return r.id===id})[0]}
+  function occ(ds){
+    var out=[];
+    S.items.forEach(function(it){
+      var r=resOf(it.rid);if(!r)return;
+      if(it.kind==="appt"&&it.date!==ds)return;
+      it.times.forEach(function(t){out.push({key:it.id+"|"+ds+"|"+t,it:it,r:r,due:new Date(ds+"T"+t+":00")})});
+    });
+    out.sort(function(a,b){return a.due-b.due});
+    return out;
+  }
+  function status(o){
+    var L=S.log[o.key];if(L)return L.st;
+    var diff=(Date.now()-o.due.getTime())/60000;
+    return diff>GRACE?"overdue":diff>=-GRACE?"due":"later";
+  }
+  function card(o){
+    var st=status(o),L=S.log[o.key],isA=o.it.kind==="appt";
+    var badge=st==="overdue"?'<span class="b bad">Overdue</span>':st==="due"?'<span class="b now">Due now</span>':st==="done"?'<span class="b ok">Done '+fmtT(new Date(L.at))+'</span>':st==="skipped"?'<span class="b mid">Skipped</span>':'';
+    var acts=(st==="done"||st==="skipped")?'<button class="btn" data-act="undo" data-key="'+esc(o.key)+'">Undo</button>':
+      '<button class="btn main" data-act="done" data-key="'+esc(o.key)+'">'+(isA?'Mark attended':'Mark given')+'</button><button class="btn" data-act="skipped" data-key="'+esc(o.key)+'">Skip</button>';
+    return '<div class="job '+st+'"><div class="time">'+fmtT(o.due)+'</div><div><div class="who">'+esc(o.r.name)+(o.r.room?' · '+esc(o.r.room):'')+badge+'</div><div class="lbl">'+(isA?'Appointment: ':'')+esc(o.it.label)+'</div>'+(o.it.note?'<div class="meta">'+esc(o.it.note)+'</div>':'')+'</div><div class="acts">'+acts+'</div></div>';
+  }
+  function vToday(){
+    if(!S.res.length)return empty();
+    var list=occ(dayOff(0)),att=list.filter(function(o){var s=status(o);return s==="overdue"||s==="due"}),later=list.filter(function(o){return status(o)==="later"}),dn=list.filter(function(o){var s=status(o);return s==="done"||s==="skipped"});
+    var over=list.filter(function(o){return status(o)==="overdue"}).length;
+    var h=alertCard()+(list.length?'<p class="note">'+dn.length+' of '+list.length+' done today · '+fmtT(new Date())+'</p>':'');
+    h+=over?'<div class="banner bad" role="alert">'+over+' overdue. Check these first.</div>':(list.length&&!att.length&&!later.length?'<div class="banner good">Everything for today is done.</div>':'');
+    if(!list.length)return h+'<div class="empty">Nothing scheduled today. Add medicines or appointments in Residents.</div>';
+    if(att.length)h+='<h2>Needs attention</h2>'+att.map(card).join("");
+    if(later.length)h+='<h2>Later today</h2>'+later.map(card).join("");
+    if(dn.length)h+='<h2>Done</h2>'+dn.map(card).join("");
+    return h;
+  }
+  function vResident(){
+    if(!S.res.length)return empty();
+    if(!S.sel||!resOf(S.sel))S.sel=S.res[0].id;
+    var r=resOf(S.sel),list=occ(dayOff(0)).filter(function(o){return o.r.id===r.id});
+    var chips='<div class="chips">'+S.res.map(function(x){return '<button class="chip" data-sel="'+x.id+'" aria-pressed="'+(x.id===S.sel)+'">'+esc(x.name)+'</button>'}).join("")+'</div>';
+    var open=list.filter(function(o){var s=status(o);return s!=="done"&&s!=="skipped"});
+    var head='<h2 style="font-size:1.6em;margin-top:6px">Today for '+esc(r.name)+'</h2>';
+    if(!list.length)return chips+head+'<div class="empty">Nothing scheduled today.</div>';
+    var nxt=open.length?'<div class="banner '+(status(open[0])==="overdue"?'bad':'good')+'">Next: '+(open[0].it.kind==="appt"?'Appointment: ':'')+esc(open[0].it.label)+' at '+fmtT(open[0].due)+'</div>':'<div class="banner good">All done for today.</div>';
+    return chips+head+nxt+'<div class="big">'+list.map(card).join("")+'</div>';
+  }
+  function empty(){return '<div class="card"><h2 style="margin-top:0">Start with a resident</h2><p class="note">Add a resident and their medicines or appointments in Residents, or load a sample care home to try the app.</p><div class="row"><button class="btn main" id="demo" style="flex:0 0 auto">Load sample care home</button><button class="btn" data-view="residents" style="flex:0 0 auto">Add my own</button></div></div>'+privacy()}
+  function privacy(){return '<p class="note">This prototype keeps data only on this device. Use first names or initials, never IDs or full medical records. Rounds is a reminder, not a prescription: always follow the doctor’s instructions and the home’s medication policy.</p>'}
+  function vResidents(){
+    var opts=S.res.map(function(r){return '<option value="'+r.id+'">'+esc(r.name)+'</option>'}).join("");
+    var h='<div class="card"><h2 style="margin-top:0">Add a resident</h2><div class="row"><label>Name<input id="rn" maxlength="40" placeholder="First name or initials"></label><label>Room<input id="rr" maxlength="12" placeholder="e.g. 4B"></label></div><button class="btn main" id="addRes">Add resident</button></div>';
+    if(S.res.length)h+='<div class="card"><h2 style="margin-top:0">Add a medicine or appointment</h2>'+
+      '<label>Resident<select id="ir">'+opts+'</select></label>'+
+      '<label>Type<select id="ik"><option value="med">Medicine (repeats every day)</option><option value="appt">Appointment (one date)</option></select></label>'+
+      '<label>What<input id="il" maxlength="60" placeholder="e.g. Morning tablet, or Eye check-up"></label>'+
+      '<label>Notes <small>From the prescription or doctor, e.g. “with food”</small><input id="in" maxlength="80"></label>'+
+      '<label>Date <small>Appointments only</small><input id="id" type="date"></label>'+
+      '<div class="row"><label>Time 1<input id="t1" type="time"></label><label>Time 2<input id="t2" type="time"></label><label>Time 3<input id="t3" type="time"></label></div>'+
+      '<div class="err" id="err"></div><button class="btn main" id="addItem">Add</button></div>';
+    S.res.forEach(function(r){
+      var its=S.items.filter(function(i){return i.rid===r.id});
+      h+='<div class="card"><div class="who">'+esc(r.name)+(r.room?' · '+esc(r.room):'')+'</div>'+(its.length?its.map(function(i){return '<div class="row" style="align-items:center;margin-top:8px"><div style="flex:3 1 200px">'+(i.kind==="appt"?'Appointment: ':'')+esc(i.label)+'<div class="meta">'+(i.kind==="appt"?esc(i.date)+' · ':'')+i.times.join(", ")+'</div></div><button class="btn sm" style="flex:0 0 auto" data-rmi="'+i.id+'">Remove</button></div>'}).join(""):'<p class="note">No medicines or appointments yet.</p>')+'<p style="margin:12px 0 0"><button class="btn sm" data-rmr="'+r.id+'">Remove resident</button></p></div>';
+    });
+    if(S.res.some(function(r){return r.sample}))h+='<p><button class="btn" id="clearDemo">Remove sample data</button></p>';
+    return h+privacy();
+  }
+  function stats(){
+    var days=[],tot={n:0,done:0,ont:0,skip:0,miss:0},byR={};
+    for(var k=0;k>-7;k--){
+      var ds=dayOff(k),d={ds:ds,n:0,done:0,miss:0};
+      occ(ds).forEach(function(o){
+        var L=S.log[o.key],past=(Date.now()-o.due.getTime())/60000>GRACE;
+        if(!L&&!past)return;
+        d.n++;tot.n++;var b=byR[o.r.id]||(byR[o.r.id]={name:o.r.name,n:0,done:0,miss:0});b.n++;
+        if(L&&L.st==="done"){d.done++;tot.done++;b.done++;if(Math.abs(L.at-o.due.getTime())/60000<=GRACE)tot.ont++}
+        else if(L&&L.st==="skipped")tot.skip++;
+        else{d.miss++;tot.miss++;b.miss++}
+      });
+      days.push(d);
+    }
+    return {days:days,tot:tot,byR:byR};
+  }
+  function vInsights(){
+    if(!S.res.length)return empty();
+    var s=stats(),t=s.tot,rate=t.n?Math.round(t.ont/t.n*100):0;
+    var h='<div class="stats"><div class="stat"><b>'+(t.n?rate+'%':'–')+'</b><span>Given on time (±30 min), last 7 days</span></div><div class="stat"><b>'+t.miss+'</b><span>Missed</span></div><div class="stat"><b>'+t.skip+'</b><span>Skipped on purpose</span></div><div class="stat"><b>'+t.n+'</b><span>Reminders due</span></div></div>';
+    h+='<h2>By day</h2><div class="scroll"><table><tr><th>Date</th><th>Due</th><th>Done</th><th>Missed</th></tr>'+s.days.map(function(d){return '<tr><td>'+d.ds+'</td><td>'+d.n+'</td><td>'+d.done+'</td><td>'+d.miss+'</td></tr>'}).join("")+'</table></div>';
+    var rs=Object.keys(s.byR);
+    if(rs.length)h+='<h2>By resident</h2><div class="scroll"><table><tr><th>Resident</th><th>Due</th><th>Done</th><th>Missed</th></tr>'+rs.map(function(k){var b=s.byR[k];return '<tr><td>'+esc(b.name)+'</td><td>'+b.n+'</td><td>'+b.done+'</td><td>'+b.miss+'</td></tr>'}).join("")+'</table></div>';
+    return h+'<p class="note" style="margin-top:14px">A reminder counts once it is marked or more than 30 minutes late. This is the number to watch in a pilot: how many reminders get marked, and how many are missed.</p>';
+  }
+  function render(){
+    document.body.classList.toggle("large",!!S.large);
+    $("#size").setAttribute("aria-pressed",!!S.large);$("#size").textContent=S.large?"Normal text":"Larger text";
+    document.querySelectorAll("nav button").forEach(function(b){if(b.dataset.view===view)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+    main.innerHTML=({today:vToday,resident:vResident,residents:vResidents,message:vMessage,insights:vInsights})[view]();
+  }
+  function go(v){view=v;if(location.hash!=="#"+v)location.hash=v;render();window.scrollTo(0,0)}
+  var A={ctx:null,wake:null,loop:null,ready:false,ringing:[],title:""};
+  function ensureAudio(){try{if(!A.ctx){var AC=window.AudioContext||window.webkitAudioContext;if(AC)A.ctx=new AC()}if(A.ctx&&A.ctx.state==="suspended")A.ctx.resume()}catch(e){}}
+  function beep(){
+    if(A.ctx){try{var t0=A.ctx.currentTime;[0,.35,.7].forEach(function(o,i){var os=A.ctx.createOscillator(),g=A.ctx.createGain();os.type="sine";os.frequency.value=i===1?660:880;g.gain.setValueAtTime(.0001,t0+o);g.gain.exponentialRampToValueAtTime(.5,t0+o+.03);g.gain.exponentialRampToValueAtTime(.0001,t0+o+.3);os.connect(g);g.connect(A.ctx.destination);os.start(t0+o);os.stop(t0+o+.32)})}catch(e){}}
+    try{if(navigator.vibrate)navigator.vibrate([400,150,400])}catch(e){}
+  }
+  function notify(o){try{if("Notification" in window&&Notification.permission==="granted")new Notification("Due now: "+o.it.label,{body:o.r.name+" at "+fmtT(o.due),tag:o.key})}catch(e){}}
+  function lockScreen(){try{if(navigator.wakeLock){navigator.wakeLock.request("screen").then(function(l){A.wake=l}).catch(function(){})}}catch(e){}}
+  function alertCard(){
+    var perm=("Notification" in window)?Notification.permission:"unsupported";
+    var info=S.alerts?'Sound and vibration are on. Notifications: '+(perm==="granted"?"on":perm==="denied"?"blocked by the browser":perm==="default"?"not allowed yet":"not supported here")+'. Keep this page open and the screen awake.'+(A.ready?'':' Tap anywhere to turn the sound back on.'):'Turn alerts on to get a loud alarm and a full-screen prompt when a medicine or appointment is due.';
+    return '<div class="card"><div class="row" style="align-items:center"><div style="flex:3 1 220px"><b>Alerts: '+(S.alerts?'on':'off')+'</b><div class="meta">'+info+'</div></div><button class="btn '+(S.alerts?'':'main')+'" id="alerts" style="flex:0 0 auto">'+(S.alerts?'Turn off':'Turn alerts on')+'</button>'+(S.alerts?'<button class="btn" id="testAlert" style="flex:0 0 auto">Test sound</button>':'')+'</div></div>';
+  }
+  function showAlert(){
+    var today=occ(dayOff(0)),items=A.ringing.map(function(k){return today.filter(function(o){return o.key===k})[0]}).filter(function(o){return o&&!S.log[o.key]});
+    A.ringing=items.map(function(o){return o.key});
+    var ov=$("#ov");
+    if(!items.length){ov.hidden=true;if(A.loop){clearInterval(A.loop);A.loop=null}document.title=A.title;return}
+    $("#ovl").innerHTML=items.map(function(o){return '<div class="ovi"><div class="time">'+fmtT(o.due)+'</div><div class="who">'+esc(o.r.name)+(o.r.room?' · '+esc(o.r.room):'')+'</div><div class="lbl" style="font-weight:700;font-size:1.2em">'+(o.it.kind==="appt"?'Appointment: ':'')+esc(o.it.label)+'</div>'+(o.it.note?'<div class="meta">'+esc(o.it.note)+'</div>':'')+'<div class="acts"><button class="btn main" data-act="done" data-key="'+esc(o.key)+'">'+(o.it.kind==="appt"?'Mark attended':'Mark given')+'</button><button class="btn" data-snz="'+esc(o.key)+'">Snooze 10 min</button><button class="btn" data-act="skipped" data-key="'+esc(o.key)+'">Skip</button></div></div>'}).join("");
+    ov.hidden=false;
+    if(!A.loop){beep();A.loop=setInterval(function(){beep();document.title=(document.title===A.title?"Due now":A.title)},4000)}
+  }
+  function check(){
+    if(!S.alerts)return;
+    var now=Date.now(),fresh=false;
+    S.ring=S.ring||{};
+    occ(dayOff(0)).forEach(function(o){
+      if(S.log[o.key])return;
+      var age=now-o.due.getTime();
+      if(age<0||age>3*3600000)return;
+      var last=S.ring[o.key];
+      if(!last||now-last>=300000){S.ring[o.key]=now;notify(o);if(A.ringing.indexOf(o.key)<0)A.ringing.push(o.key);fresh=true}
+    });
+    if(fresh){save();showAlert()}
+  }
+  document.addEventListener("click",function(){if(S.alerts&&!A.ready){ensureAudio();A.ready=true;lockScreen()}},true);
+  document.addEventListener("visibilitychange",function(){if(!document.hidden&&S.alerts){lockScreen();check()}});
+  function msgText(k){
+    var d=new Date();d.setDate(d.getDate()+k);var list=occ(ymd(d)),days=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],head="Rounds · "+days[d.getDay()]+" "+d.getDate()+"/"+(d.getMonth()+1);
+    if(!list.length)return head+"\nNothing scheduled.";
+    return head+"\n"+list.map(function(o){return fmtT(o.due)+" – "+o.r.name+": "+(o.it.kind==="appt"?"Appointment, ":"")+o.it.label+(o.it.note?" ("+o.it.note+")":"")}).join("\n")+"\nReply DONE when given.";
+  }
+  function vMessage(){
+    if(!S.res.length)return empty();
+    var k=S.msgDay||0,txt=msgText(k),ds=dayOff(0);S.tally=S.tally||{};var tt=S.tally[ds]||{sent:0,conf:0};
+    var h='<h2 style="margin-top:0">Send the day’s reminders</h2><p class="note">Copy this list and send it to your staff group chat yourself, then count the replies below. No server needed. This is how you run a real test before building anything more.</p>';
+    h+='<div class="chips"><button class="chip" data-mday="0" aria-pressed="'+(k===0)+'">Today</button><button class="chip" data-mday="1" aria-pressed="'+(k===1)+'">Tomorrow</button></div>';
+    h+='<div class="card"><label>Message<textarea id="msgTxt" readonly style="width:100%;min-height:170px;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:10px 12px">'+esc(txt)+'</textarea></label><div class="row"><button class="btn main" id="copyMsg" style="flex:0 0 auto">Copy message</button><a class="btn" style="flex:0 0 auto;text-decoration:none;display:inline-flex;align-items:center" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(txt)+'">Open WhatsApp</a></div></div>';
+    var rate=tt.sent?Math.round(tt.conf/tt.sent*100):0;
+    h+='<div class="card"><h2 style="margin-top:0">Test tally for today</h2><p class="note">Tap each time you send a reminder and each time staff confirm it.</p><div class="row" style="align-items:center"><div><b style="font-size:28px">'+tt.sent+'</b> sent</div><button class="btn sm" data-tally="sent:1" style="flex:0 0 auto">+1 sent</button><button class="btn sm" data-tally="sent:-1" style="flex:0 0 auto">−1</button></div><div class="row" style="align-items:center;margin-top:8px"><div><b style="font-size:28px">'+tt.conf+'</b> confirmed</div><button class="btn sm" data-tally="conf:1" style="flex:0 0 auto">+1 confirmed</button><button class="btn sm" data-tally="conf:-1" style="flex:0 0 auto">−1</button></div><p class="note" style="margin-top:10px">Confirmed rate today: <b>'+(tt.sent?rate+'%':'–')+'</b></p></div>';
+    var ks=Object.keys(S.tally).sort().reverse().slice(0,7);
+    if(ks.length)h+='<div class="scroll"><table><tr><th>Date</th><th>Sent</th><th>Confirmed</th><th>Rate</th></tr>'+ks.map(function(x){var v=S.tally[x];return '<tr><td>'+x+'</td><td>'+v.sent+'</td><td>'+v.conf+'</td><td>'+(v.sent?Math.round(v.conf/v.sent*100)+'%':'–')+'</td></tr>'}).join("")+'</table></div>';
+    return h;
+  }
+  function loadDemo(){
+    var t=Date.now(),a="a"+t,b="b"+t;
+    S.res.push({id:a,name:"Resident A",room:"Room 1",sample:true},{id:b,name:"Resident B",room:"Room 2",sample:true});
+    var m=function(rid,l,n,ts){S.items.push({id:"i"+Math.random().toString(36).slice(2,9),rid:rid,kind:"med",label:l,note:n,times:ts,date:"",sample:true})};
+    m(a,"Morning tablet","As prescribed, with breakfast",["08:00"]);m(a,"Evening tablet","As prescribed",["20:00"]);m(b,"Morning tablet","As prescribed",["09:00"]);m(b,"After-lunch tablet","As prescribed",["14:00"]);
+    S.items.push({id:"i"+t+"x",rid:a,kind:"appt",label:"Eye check-up",note:"Bring glasses",times:["16:00"],date:dayOff(0),sample:true});
+    S.items.push({id:"i"+t+"y",rid:b,kind:"appt",label:"Doctor visit",note:"",times:["11:00"],date:dayOff(1),sample:true});
+    save();
+  }
+  document.addEventListener("click",function(e){
+    var t=e.target.closest("button");if(!t)return;var d=t.dataset;
+    if(d.view){go(d.view);return}
+    if(t.id==="size"){S.large=!S.large;save();render();return}
+    if(t.id==="alerts"){
+      if(S.alerts){S.alerts=false;save();A.ringing=[];showAlert();try{if(A.wake)A.wake.release()}catch(x){}render();return}
+      S.alerts=true;ensureAudio();A.ready=true;beep();lockScreen();
+      try{if("Notification" in window&&Notification.permission==="default"){var pr=Notification.requestPermission();if(pr&&pr.then)pr.then(render)}}catch(x){}
+      save();render();toast("Alerts on. Keep this page open.");return;
+    }
+    if(d.mday!==undefined){S.msgDay=+d.mday;save();render();return}
+    if(t.id==="copyMsg"){var mt=$("#msgTxt");mt.focus();mt.select();var okc=false;try{okc=navigator.clipboard&&navigator.clipboard.writeText(mt.value)}catch(x){}toast(okc?"Copied":"Text selected. Copy it with your device’s copy command.");return}
+    if(d.tally){var tp=d.tally.split(":"),dk=dayOff(0);S.tally=S.tally||{};var tv=S.tally[dk]||(S.tally[dk]={sent:0,conf:0});tv[tp[0]]=Math.max(0,tv[tp[0]]+(+tp[1]));save();render();return}
+    if(t.id==="testAlert"){ensureAudio();A.ready=true;beep();try{if("Notification" in window&&Notification.permission==="granted")new Notification("Rounds test",{body:"Alerts are working."})}catch(x){}toast("Test played. Did you hear it?");return}
+    if(d.snz){S.ring=S.ring||{};S.ring[d.snz]=Date.now()+300000;save();A.ringing=A.ringing.filter(function(k){return k!==d.snz});showAlert();toast("Snoozed for 10 minutes");return}
+    if(d.silence){S.ring=S.ring||{};A.ringing.forEach(function(k){S.ring[k]=Date.now()});save();A.ringing=[];showAlert();toast("Silenced for 5 minutes");return}
+    if(t.id==="demo"){loadDemo();render();return}
+    if(t.id==="clearDemo"){S.res=S.res.filter(function(r){return !r.sample});S.items=S.items.filter(function(i){return !i.sample});save();render();return}
+    if(d.sel){S.sel=d.sel;save();render();return}
+    if(d.act){
+      if(d.act==="undo")delete S.log[d.key];else S.log[d.key]={st:d.act,at:Date.now()};
+      save();render();toast(d.act==="undo"?"Undone":d.act==="done"?"Marked done":"Skipped");showAlert();return;
+    }
+    if(t.id==="addRes"){var n=$("#rn").value.trim();if(!n){toast("Enter a name first");return}S.res.push({id:"r"+Date.now(),name:n,room:$("#rr").value.trim()});save();render();toast("Resident added");return}
+    if(t.id==="addItem"){
+      var ts=["#t1","#t2","#t3"].map(function(s){return $(s).value}).filter(Boolean),kind=$("#ik").value,lab=$("#il").value.trim(),dt=$("#id").value,err=$("#err");
+      if(!lab){err.textContent="Say what it is.";return}
+      if(!ts.length){err.textContent="Add at least one time.";return}
+      if(kind==="appt"&&!dt){err.textContent="Pick the appointment date.";return}
+      S.items.push({id:"i"+Date.now(),rid:$("#ir").value,kind:kind,label:lab,note:$("#in").value.trim(),times:ts,date:kind==="appt"?dt:""});
+      save();render();toast("Added");return;
+    }
+    if(d.rmi||d.rmr){
+      if(t.dataset.sure){
+        if(d.rmi)S.items=S.items.filter(function(i){return i.id!==d.rmi});
+        else{S.res=S.res.filter(function(r){return r.id!==d.rmr});S.items=S.items.filter(function(i){return i.rid!==d.rmr})}
+        save();render();
+      }else{t.dataset.sure="1";t.textContent="Tap again to confirm"}
+    }
+  });
+  window.addEventListener("hashchange",function(){var h=location.hash.slice(1);if(({today:1,resident:1,residents:1,message:1,insights:1})[h]&&h!==view){view=h;render()}});
+  var h0=location.hash.slice(1);if(({today:1,resident:1,residents:1,message:1,insights:1})[h0])view=h0;
+  render();
+  A.title=document.title;
+  setInterval(function(){if(view!=="residents")render()},60000);
+  setInterval(check,10000);check();
+})();
+</script>
+</body>
+</html>

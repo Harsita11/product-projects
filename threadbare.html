@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Threadbare – outfit planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eceaf3;--surface:#ffffff;--ink:#26224a;--muted:#625f82;--line:#d4d0e4;--chip:#e0dcf0;
+  --accent:#e0463b;--gold:#f2c230;--gold-ink:#26224a;--ok:#2d7a57;--g1:rgba(244,154,178,.5);--g2:rgba(150,140,240,.45);--g3:rgba(250,214,110,.5);--weave:rgba(38,34,74,.05);
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#17143a;--surface:#221e50;--ink:#f0eefc;--muted:#aaa6d0;--line:#3a3573;--chip:#2f2a66;--accent:#ff7b70;--ok:#6fd1a2;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#17143a;--surface:#221e50;--ink:#f0eefc;--muted:#aaa6d0;--line:#3a3573;--chip:#2f2a66;--accent:#ff7b70;--ok:#6fd1a2;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--g1:rgba(170,70,150,.38);--g2:rgba(70,90,220,.42);--g3:rgba(210,150,60,.22);--weave:rgba(255,255,255,.035)}}
+:root[data-theme="dark"]{--g1:rgba(170,70,150,.38);--g2:rgba(70,90,220,.42);--g3:rgba(210,150,60,.22);--weave:rgba(255,255,255,.035)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+:root{--surface:rgba(255,255,255,.72);--shadow:0 14px 30px -16px rgba(38,34,74,.45)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--surface:rgba(36,31,84,.72);--shadow:0 14px 30px -16px rgba(0,0,0,.7)}}
+:root[data-theme="dark"]{--surface:rgba(36,31,84,.72);--shadow:0 14px 30px -16px rgba(0,0,0,.7)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:400 16px/1.5 "DM Sans",system-ui,sans-serif;min-height:100vh;background-color:var(--bg);background-image:radial-gradient(60vmax 50vmax at 8% -5%,var(--g1),transparent 62%),radial-gradient(55vmax 45vmax at 100% 12%,var(--g2),transparent 62%),radial-gradient(50vmax 40vmax at 50% 105%,var(--g3),transparent 64%),repeating-linear-gradient(0deg,var(--weave) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,var(--weave) 0 1px,transparent 1px 4px);background-attachment:fixed}
+.wrap{max-width:780px;margin:0 auto;padding:26px 18px 70px}
+h1{font:800 clamp(36px,8vw,58px)/1 Syne,system-ui,sans-serif;letter-spacing:-.02em;margin:0 0 8px}
+h1 span{border-bottom:4px dashed var(--accent);padding-bottom:2px}
+h2{font:600 20px/1.2 Syne,sans-serif;margin:22px 0 10px}
+.sub{color:var(--muted);margin:0 0 20px;max-width:48ch}
+nav{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:18px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;font:600 15px "DM Sans",sans-serif;color:var(--muted);cursor:pointer}
+nav button[aria-current="page"]{color:var(--ink);border-bottom-color:var(--gold)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ctrl{display:grid;gap:12px;margin-bottom:16px}
+.grp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.grp .lbl{font-weight:600;font-size:14px;min-width:64px}
+.chip{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:7px 14px;font:500 14px "DM Sans",sans-serif;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--gold);color:var(--gold-ink);border-color:var(--gold);font-weight:600}
+.outfit{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;margin:6px 0 14px}
+.tag{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:6px 6px 12px 12px;padding:22px 10px 12px;text-align:center}
+.tag::before{content:"";position:absolute;top:7px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--bg);border:1px solid var(--line)}
+.sw{height:96px;border-radius:8px;border:1px solid var(--line);background-size:cover;background-position:center;margin-bottom:8px}
+.tag b{display:block;font-size:15px;line-height:1.25}
+.tag small{color:var(--muted)}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:10px 16px;font:600 15px "DM Sans",sans-serif;cursor:pointer}
+.btn.main{background:var(--gold);color:var(--gold-ink);border-color:var(--gold)}
+.note{color:var(--muted);font-size:14px;margin:4px 0}
+.warn{border:1px dashed var(--accent);border-radius:8px;padding:10px 12px;margin:8px 0;font-size:14px}
+.empty{border:1px dashed var(--line);border-radius:10px;padding:20px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.grid .tag{text-align:left}
+.meta{font-size:13px;color:var(--muted)}
+.rm{margin-top:8px;background:none;border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:3px 8px;font:500 12px "DM Sans",sans-serif;cursor:pointer}
+details.add{background:var(--surface);border:1px solid var(--line);border-radius:10px;margin-bottom:16px}
+details.add summary{cursor:pointer;padding:12px 16px;font-weight:600}
+form{padding:0 16px 16px;display:grid;gap:10px}
+label{display:grid;gap:4px;font-size:14px;font-weight:500}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-width:0}
+.checks{display:flex;flex-wrap:wrap;gap:12px;font-size:14px}
+.checks label{display:flex;align-items:center;gap:6px;font-weight:400}
+.err{color:var(--accent);font-size:14px;min-height:1.2em}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px}
+.stat b{display:block;font:800 30px/1 Syne,sans-serif}
+.stat span{color:var(--muted);font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 9px;text-align:left}
+td.ok{color:var(--ok);font-weight:600}
+.scroll{overflow-x:auto}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+.tag,details.add,.stat,.empty,.warn{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.tag{border-radius:12px 12px 20px 20px;box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--line) 55%,transparent)}
+.sw{border-radius:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35),0 6px 14px -8px rgba(0,0,0,.4)}
+.outfit{padding-top:18px}
+.outfit .tag:nth-child(odd){transform:rotate(-1.4deg)}
+.outfit .tag:nth-child(even){transform:rotate(1.4deg)}
+.outfit .tag::after{content:"";position:absolute;bottom:100%;left:50%;width:1px;height:16px;background:var(--muted);opacity:.45}
+details.add,.stat,.empty{border-radius:16px;box-shadow:var(--shadow)}
+.btn{border-radius:999px;padding:11px 20px}
+.btn.main{box-shadow:0 10px 20px -10px rgba(242,194,48,.9)}
+.chip[aria-pressed="true"]{box-shadow:0 6px 14px -6px rgba(242,194,48,.85)}
+nav{border-bottom-color:transparent}
+nav button{border-bottom-width:0;border-radius:999px}
+nav button[aria-current="page"]{background:var(--surface);box-shadow:var(--shadow)}
+h1 span{border-bottom:0;text-decoration:underline wavy var(--accent);text-decoration-thickness:3px;text-underline-offset:9px}
+.sub{font-size:17px}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>What are you <span>wearing</span>?</h1>
+  <p class="sub">Tell us the weather and the plan. We’ll put together an outfit from clothes you already own.</p>
+  <nav aria-label="Sections">
+    <button data-view="today">Today</button>
+    <button data-view="wardrobe">Wardrobe <span id="cnt"></span></button>
+    <button data-view="insights">Insights</button>
+  </nav>
+  <main id="main"></main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+(function(){
+  var KEY="threadbare-v1";
+  var COL={Black:"#1c1c1f",White:"#f4f4f2",Grey:"#9a9aa3",Navy:"#1f2c56",Blue:"#4d7bd1",Green:"#3f8a63",Red:"#cf4339",Beige:"#d8c3a0",Brown:"#7a5538",Pink:"#ee9db7",Yellow:"#efc43a",Purple:"#7b5cc4"};
+  var NEUT=["Black","White","Grey","Navy","Beige","Brown"];
+  var CATS=["Top","Bottom","Dress","Outer","Shoes"],TEMPS=["Hot","Mild","Cool","Cold"],OCCS=["Casual","Class","Formal","Workout"],WARM=["Light","Medium","Heavy"];
+  var SAMPLE=[
+    ["White tee","Top","White",1,["Casual","Class"]],["Navy shirt","Top","Navy",1,["Class","Formal","Casual"]],["Grey hoodie","Top","Grey",2,["Casual","Class"]],
+    ["Wool sweater","Top","Brown",3,["Casual","Class","Formal"]],["Gym tank","Top","Red",1,["Workout"]],["Blue jeans","Bottom","Blue",2,["Casual","Class"]],
+    ["Black trousers","Bottom","Black",2,["Class","Formal"]],["Light shorts","Bottom","Beige",1,["Casual"]],["Track pants","Bottom","Black",2,["Workout"]],
+    ["Floral dress","Dress","Pink",1,["Casual","Class","Formal"]],["Rain jacket","Outer","Green",2,["Casual","Class"],1],["Winter coat","Outer","Navy",3,["Casual","Class","Formal"]],
+    ["White sneakers","Shoes","White",1,["Casual","Class","Workout"]],["Leather shoes","Shoes","Brown",2,["Formal","Class"]],["Rain boots","Shoes","Black",2,["Casual","Class"],1]
+  ];
+  var S={items:[],log:[],gens:0};
+  var C={temp:"Mild",rain:false,occ:"Casual",lock:{},fav:false};
+  var outfit=null,view="today";
+  try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&p.items)S=p}}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  var $=function(s){return document.querySelector(s)},main=$("#main");
+  function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove("show")},1800)}
+  function rnd(a){return a[Math.floor(Math.random()*a.length)]}
+
+  function okTemp(i,t){
+    if(i.cat==="Shoes")return true;
+    if(i.cat==="Outer")return t==="Cool"?true:t==="Cold"?i.warm===3:false;
+    if(t==="Hot")return i.warm===1;
+    if(t==="Mild")return i.warm<=2;
+    if(t==="Cold")return i.warm>=2;
+    return true;
+  }
+  function pool(cat,t,o){return S.items.filter(function(i){return i.cat===cat&&i.occ.indexOf(o)>-1&&okTemp(i,t)})}
+  function recent(){var r={};S.log.slice(0,3).forEach(function(l){l.ids.forEach(function(id){r[id]=1})});return r}
+  function fresh(a){var r=recent(),f=a.filter(function(i){return !r[i.id]});f=f.length?f:a;if(C.fav){var w=wears(),n=f.filter(function(i){return !w[i.id]});if(n.length)return n}return f}
+  function compat(a,b){return NEUT.indexOf(a.color)>-1||NEUT.indexOf(b.color)>-1||a.color===b.color}
+  function build(t,rain,o){
+    var parts=[],notes=[];
+    var tops=fresh(pool("Top",t,o)),bots=fresh(pool("Bottom",t,o)),dr=fresh(pool("Dress",t,o));
+    var useDress=dr.length&&(!(tops.length&&bots.length)||Math.random()<.4);
+    if(useDress)parts.push(rnd(dr));
+    else if(tops.length&&bots.length){
+      var a=rnd(tops),b=rnd(bots);
+      for(var k=0;k<30&&!compat(a,b);k++){a=rnd(tops);b=rnd(bots)}
+      parts.push(a,b);
+    }else notes.push("Not enough "+t.toLowerCase()+"-weather "+o.toLowerCase()+" pieces for a full outfit. Add a top and a bottom, or a dress, in Wardrobe.");
+    if((t==="Cool"||t==="Cold")&&o!=="Workout"){
+      var ou=pool("Outer",t,o);
+      if(rain&&ou.some(function(i){return i.rain}))ou=ou.filter(function(i){return i.rain});
+      if(ou.length){var pick=rnd(fresh(ou));parts.push(pick);if(rain&&!pick.rain)notes.push("Your jacket isn’t marked waterproof. Take an umbrella.")}
+      else notes.push("No jacket for "+t.toLowerCase()+" weather. Add one in Wardrobe.");
+    }
+    var sh=pool("Shoes",t,o);
+    if(rain&&sh.some(function(i){return i.rain}))sh=sh.filter(function(i){return i.rain});
+    else if(rain&&sh.length)notes.push("None of your shoes are marked waterproof.");
+    if(sh.length)parts.push(rnd(fresh(sh)));else notes.push("No shoes for "+o.toLowerCase()+". Add some in Wardrobe.");
+    return {parts:parts,notes:notes};
+  }
+  function tagHtml(i,rm,lk){
+    var bg=i.img?'background-image:url('+i.img+')':'background:'+(COL[i.color]||"#999");
+    return '<div class="tag"><div class="sw" style="'+bg+'"></div><b>'+esc(i.name)+'</b><small>'+esc(i.cat)+' · '+esc(i.color)+'</small>'+
+      (rm?'<div class="meta">'+WARM[i.warm-1]+(i.rain?' · waterproof':'')+'<br>'+esc(i.occ.join(", "))+'</div><button class="rm" data-rm="'+i.id+'">Remove</button>':'')+(lk?'<button class="rm" data-lock="'+i.id+'" aria-pressed="'+(C.lock[i.cat]===i.id)+'">'+(C.lock[i.cat]===i.id?'Locked':'Lock')+'</button>':'')+'</div>';
+  }
+  function chips(list,cur,key){return list.map(function(v){return '<button class="chip" data-'+key+'="'+v+'" aria-pressed="'+(cur===v)+'">'+v+'</button>'}).join("")}
+
+  function renderToday(){
+    if(!S.items.length){
+      main.innerHTML='<div class="empty"><p>Your wardrobe is empty. Add the clothes you actually wear, or try the app with a sample wardrobe first.</p><div class="actions"><button class="btn main" id="loadSample">Load sample wardrobe</button><button class="btn" data-view="wardrobe">Add my own clothes</button></div></div>';
+      return;
+    }
+    if(!outfit)outfit=build(C.temp,C.rain,C.occ);
+    main.innerHTML='<div class="ctrl"><div class="grp"><span class="lbl">Weather</span>'+chips(TEMPS,C.temp,"temp")+'<button class="chip" data-rain="1" aria-pressed="'+C.rain+'">Rain</button></div>'+
+      '<div class="grp"><span class="lbl">Plan</span>'+chips(OCCS,C.occ,"occ")+'<button class="chip" data-fav="1" aria-pressed="'+C.fav+'">Favor unworn</button></div></div>'+
+      (outfit.parts.length?'<div class="outfit">'+outfit.parts.map(function(i){return tagHtml(i,false,true)}).join("")+'</div>':'')+
+      outfit.notes.map(function(n){return '<div class="warn">'+esc(n)+'</div>'}).join("")+
+      '<div class="actions"><button class="btn" id="shuffle">Show another</button>'+(outfit.parts.length?'<button class="btn main" id="wear">Wear this today</button>':'')+'</div>'+
+      '<p class="note">Lock a piece to keep it while you shuffle. Pieces from your last three outfits are skipped when you have other choices.</p>'+hist();
+  }
+  function renderWardrobe(){
+    var form='<details class="add"><summary>Add a piece</summary><form id="addForm" novalidate>'+
+      '<label>Name<input name="name" maxlength="40" required></label>'+
+      '<label>Type<select name="cat">'+CATS.map(function(c){return '<option>'+c+'</option>'}).join("")+'</select></label>'+
+      '<label>Colour<select name="color">'+Object.keys(COL).map(function(c){return '<option>'+c+'</option>'}).join("")+'</select></label>'+
+      '<label>Warmth<select name="warm"><option value="1">Light (hot-day clothes)</option><option value="2" selected>Medium</option><option value="3">Heavy (cold-day clothes)</option></select></label>'+
+      '<div class="checks">'+OCCS.map(function(o){return '<label><input type="checkbox" name="occ" value="'+o+'"'+(o==="Casual"?' checked':'')+'> '+o+'</label>'}).join("")+'<label><input type="checkbox" name="rain"> Waterproof</label></div>'+
+      '<label>Photo (optional)<input type="file" name="photo" accept="image/*"></label>'+
+      '<div class="err" id="err"></div><button class="btn main" type="submit" style="justify-self:start">Add to wardrobe</button></form></details>';
+    var list=S.items.length?'<div class="grid">'+S.items.map(function(i){return tagHtml(i,true)}).join("")+'</div>':'<div class="empty">Nothing here yet. Add your first piece above.</div>';
+    var clr=S.items.some(function(i){return i.sample})?'<p><button class="btn" id="clearSample">Remove sample items</button></p>':'';
+    main.innerHTML=form+list+clr;
+    $("#addForm").addEventListener("submit",onAdd);
+  }
+  function shrink(file,cb){
+    var r=new FileReader();
+    r.onload=function(){var im=new Image();im.onload=function(){var m=240,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);cb(c.toDataURL("image/jpeg",.7))};im.onerror=function(){cb(null)};im.src=r.result};
+    r.onerror=function(){cb(null)};r.readAsDataURL(file);
+  }
+  function onAdd(ev){
+    ev.preventDefault();var f=ev.target,d=new FormData(f),err=$("#err"),name=(d.get("name")||"").trim(),occ=d.getAll("occ");
+    if(!name){err.textContent="Give the piece a name.";return}
+    if(!occ.length){err.textContent="Pick at least one plan it suits.";return}
+    var it={id:"i"+Date.now(),name:name,cat:d.get("cat"),color:d.get("color"),warm:+d.get("warm"),occ:occ,rain:d.get("rain")==="on",img:null};
+    function done(){
+      S.items.push(it);
+      if(!save()){S.items.pop();err.textContent="Couldn’t save. Try a smaller photo or remove some items.";return}
+      outfit=null;toast("Added "+it.name);count();renderWardrobe();
+    }
+    var file=d.get("photo");
+    if(file&&file.size){shrink(file,function(u){it.img=u;done()})}else done();
+  }
+  function wears(){var w={};S.log.forEach(function(l){l.ids.forEach(function(id){w[id]=(w[id]||0)+1})});return w}
+  function gapRows(){
+    return TEMPS.map(function(t){return '<tr><th>'+t+'</th>'+OCCS.map(function(o){
+      var b=build(t,false,o),miss=[];
+      var cats=b.parts.map(function(i){return i.cat});
+      var body=cats.indexOf("Dress")>-1||(cats.indexOf("Top")>-1&&cats.indexOf("Bottom")>-1);
+      if(!body)miss.push("clothes");
+      if((t==="Cool"||t==="Cold")&&o!=="Workout"&&cats.indexOf("Outer")<0)miss.push("jacket");
+      if(cats.indexOf("Shoes")<0)miss.push("shoes");
+      return miss.length?'<td>Needs '+miss.join(", ")+'</td>':'<td class="ok">Ready</td>';
+    }).join("")+'</tr>'}).join("");
+  }
+  function renderInsights(){
+    if(!S.items.length){main.innerHTML='<div class="empty">Add some clothes first. This page shows what you wear, what you don’t, and where your wardrobe has gaps.</div>';return}
+    var w=wears(),never=S.items.filter(function(i){return !w[i.id]}),top=S.items.filter(function(i){return w[i.id]}).sort(function(a,b){return w[b.id]-w[a.id]}).slice(0,3);
+    main.innerHTML='<div class="stats"><div class="stat"><b>'+S.items.length+'</b><span>Pieces</span></div><div class="stat"><b>'+S.log.length+'</b><span>Outfits worn</span></div><div class="stat"><b>'+never.length+'</b><span>Never worn here</span></div><div class="stat"><b>'+S.gens+'</b><span>Outfits generated</span></div></div>'+
+      '<h2>Can you dress for every day?</h2><p class="note">Each cell checks whether your wardrobe can build a full outfit for that weather and plan.</p><div class="scroll"><table><tr><th></th>'+OCCS.map(function(o){return '<th>'+o+'</th>'}).join("")+'</tr>'+gapRows()+'</table></div>'+
+      '<h2>Most worn</h2>'+(top.length?'<p class="note">'+top.map(function(i){return esc(i.name)+' ('+w[i.id]+')'}).join(", ")+'</p>':'<p class="note">Tap “Wear this today” on an outfit to start tracking.</p>')+
+      '<h2>Not worn yet</h2><p class="note">'+(never.length?never.map(function(i){return esc(i.name)}).join(", "):'Everything has been worn at least once.')+'</p>'+
+      '<p><button class="btn" id="reset">Reset all data</button></p>';
+  }
+  function count(){$("#cnt").textContent=S.items.length?"("+S.items.length+")":""}
+  function render(){
+    document.querySelectorAll("nav button").forEach(function(b){if(b.dataset.view===view)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+    count();
+    if(view==="wardrobe")renderWardrobe();else if(view==="insights")renderInsights();else renderToday();
+  }
+  function go(v){view=v;if(location.hash!=="#"+v)location.hash=v;render()}
+  function lockIn(o){Object.keys(C.lock).forEach(function(cat){var it=S.items.filter(function(i){return i.id===C.lock[cat]})[0];if(!it||!okTemp(it,C.temp)||it.occ.indexOf(C.occ)<0){delete C.lock[cat];return}var k=-1;o.parts.forEach(function(p,n){if(p.cat===cat)k=n});if(k>-1)o.parts[k]=it});return o}
+  function hist(){if(!S.log.length)return '';return '<h2>Recently worn</h2>'+S.log.slice(0,5).map(function(l){var n=l.ids.map(function(id){var it=S.items.filter(function(i){return i.id===id})[0];return it?esc(it.name):null}).filter(Boolean);return n.length?'<p class="note"><b>'+esc(l.date)+'</b>: '+n.join(', ')+'</p>':''}).join('')}
+  function gen(){outfit=lockIn(build(C.temp,C.rain,C.occ));S.gens++;save()}
+  document.addEventListener("click",function(e){
+    var t=e.target.closest("button");if(!t)return;
+    var d=t.dataset;
+    if(d.view){go(d.view);return}
+    if(d.lock){var li=S.items.filter(function(i){return i.id===d.lock})[0];if(li){if(C.lock[li.cat]===li.id)delete C.lock[li.cat];else C.lock[li.cat]=li.id}renderToday();return}
+    if(d.fav){C.fav=!C.fav;gen();renderToday();return}
+    if(d.temp){C.temp=d.temp;gen();renderToday();return}
+    if(d.occ){C.occ=d.occ;gen();renderToday();return}
+    if(d.rain){C.rain=!C.rain;gen();renderToday();return}
+    if(t.id==="shuffle"){gen();renderToday();return}
+    if(t.id==="wear"){S.log.unshift({date:new Date().toISOString().slice(0,10),ids:outfit.parts.map(function(i){return i.id})});save();toast("Logged. Enjoy your day.");gen();renderToday();return}
+    if(t.id==="loadSample"){SAMPLE.forEach(function(s,n){S.items.push({id:"s"+n+"-"+Date.now(),name:s[0],cat:s[1],color:s[2],warm:s[3],occ:s[4],rain:!!s[5],img:null,sample:true})});save();outfit=null;render();return}
+    if(t.id==="clearSample"){S.items=S.items.filter(function(i){return !i.sample});save();outfit=null;render();return}
+    if(d.rm){
+      if(t.dataset.sure){S.items=S.items.filter(function(i){return i.id!==d.rm});save();outfit=null;render()}
+      else{t.dataset.sure="1";t.textContent="Tap again to remove"}
+      return;
+    }
+    if(t.id==="reset"){
+      if(t.dataset.sure){S={items:[],log:[],gens:0};save();outfit=null;toast("Data reset");render()}
+      else{t.dataset.sure="1";t.textContent="Tap again to confirm reset"}
+    }
+  });
+  window.addEventListener("hashchange",function(){var h=location.hash.slice(1);if(h==="today"||h==="wardrobe"||h==="insights"){view=h;render()}});
+  var h0=location.hash.slice(1);if(h0==="wardrobe"||h0==="insights")view=h0;
+  render();
+})();
+</script>
+</body>
+</html>

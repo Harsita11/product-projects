@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Spotted GU – places around Gauhati University</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f8fb;--surface:#ffffff;--ink:#1b2742;--muted:#5b6780;--line:#d9e0ea;
+  --hi:#ffe14d;--hi-ink:#1b2742;--green:#2b6b5a;--red:#c93d36;--chip:#e9eef5;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--bg:#0f1830;--surface:#18233f;--ink:#eef2fa;--muted:#a1adc6;--line:#2c3a5c;--hi:#ffe14d;--hi-ink:#1b2742;--green:#6fcfb4;--red:#ff8a82;--chip:#223158;color-scheme:dark}
+}
+:root[data-theme="dark"]{--bg:#0f1830;--surface:#18233f;--ink:#eef2fa;--muted:#a1adc6;--line:#2c3a5c;--hi:#ffe14d;--hi-ink:#1b2742;--green:#6fcfb4;--red:#ff8a82;--chip:#223158;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 "Instrument Sans",system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:28px 18px 64px}
+h1{font:800 clamp(40px,9vw,64px)/.95 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.03em;margin:0}
+h1 mark{background:var(--hi);color:var(--hi-ink);padding:0 .12em;border-radius:4px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.sub{color:var(--muted);margin:12px 0 22px;max-width:46ch}
+h2{font:600 20px/1.2 "Bricolage Grotesque",system-ui,sans-serif;margin:0 0 10px}
+nav{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:18px}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px;font:600 15px "Instrument Sans",sans-serif;color:var(--muted);cursor:pointer}
+nav button[aria-current="page"]{color:var(--ink);border-bottom-color:var(--hi)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.need{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.chip{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:7px 13px;font:500 14px "Instrument Sans",sans-serif;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--hi);color:var(--hi-ink);border-color:var(--hi);font-weight:600}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:9px 11px;min-width:0}
+.bar input{flex:1 1 180px}
+.spot{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px;display:grid;grid-template-columns:1fr auto;gap:6px 14px}
+.spot h3{font:600 19px/1.2 "Bricolage Grotesque",sans-serif;margin:0}
+.where{color:var(--muted);font-size:14px}
+.tip{grid-column:1/-1;margin:2px 0 0;max-width:62ch}
+.facts{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.fact{font-size:13px;border:1px solid var(--line);border-radius:6px;padding:2px 8px;color:var(--muted)}
+.fact.on{color:var(--green);border-color:var(--green)}
+.sample{font-size:12px;color:var(--muted);border:1px dashed var(--line);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle;font-weight:400}
+.acts{display:flex;flex-direction:column;gap:6px;align-items:stretch}
+.act{border:1px solid var(--line);background:none;color:var(--ink);border-radius:8px;padding:6px 10px;font:600 14px "Instrument Sans",sans-serif;cursor:pointer;min-width:84px}
+.act[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.empty{border:1px dashed var(--line);border-radius:10px;padding:22px;color:var(--muted)}
+details.add{border:1px solid var(--line);border-radius:10px;background:var(--surface);margin-bottom:16px}
+details.add summary{cursor:pointer;padding:12px 16px;font-weight:600}
+form{padding:0 16px 16px;display:grid;gap:10px}
+form label{display:grid;gap:4px;font-size:14px;font-weight:500}
+.checks{display:flex;flex-wrap:wrap;gap:12px;font-size:14px}
+.checks label{display:flex;align-items:center;gap:6px;font-weight:400}
+.primary{background:var(--hi);color:var(--hi-ink);border:0;border-radius:8px;padding:10px 16px;font:600 15px "Instrument Sans",sans-serif;cursor:pointer;justify-self:start}
+.err{color:var(--red);font-size:14px;min-height:1.2em}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:18px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px}
+.stat b{display:block;font:800 30px/1 "Bricolage Grotesque",sans-serif}
+.stat span{color:var(--muted);font-size:13px}
+.funnel .row{display:grid;grid-template-columns:130px 1fr 40px;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.funnel .track{height:12px;background:var(--chip);border-radius:6px;overflow:hidden}
+.funnel .fill{height:100%;background:var(--green)}
+.note{color:var(--muted);font-size:14px;max-width:60ch}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+.reset{background:none;border:1px solid var(--line);color:var(--muted);border-radius:8px;padding:6px 12px;cursor:pointer;font:500 13px "Instrument Sans",sans-serif;margin-top:14px}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Where do you <mark>need</mark> to be?</h1>
+  <p class="sub">Study spots, cheap eats and quiet corners around Gauhati University, Jalukbari. Tell us what you need right now and we’ll narrow it down. Every place below is real; the details are waiting for you to fill in.</p>
+  <nav aria-label="Sections">
+    <button data-view="discover">Discover</button>
+    <button data-view="saved">Saved <span id="savedCount"></span></button>
+    <button data-view="insights">Insights</button>
+  </nav>
+  <main id="main"></main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  var KEY="spotted-v1";
+  var SEED=[
+    {id:"g1",name:"Krishna Kanta Handique Central Library",area:"Gauhati University campus",cat:"Study",price:0,tip:"The university’s main library. Which floor is quietest? Where are the outlets? When does it close?",votes:0,sample:true},
+    {id:"g2",name:"University Botanical Garden",area:"Gauhati University campus",cat:"Chill",price:0,tip:"Green space on campus. What’s the best time of day to sit here?",votes:0,sample:true},
+    {id:"g3",name:"Campus canteens",area:"Gauhati University campus",cat:"Food",price:0,tip:"There are several. Which one is cheapest, and which stays open late?",votes:0,sample:true},
+    {id:"g4",name:"Market Complex",area:"Gauhati University campus",cat:"Food",price:0,tip:"The on-campus market. What’s worth buying here, and what’s cheaper outside?",votes:0,sample:true},
+    {id:"g5",name:"Deepor Beel",area:"Near the campus, Ramsar wetland",cat:"Chill",price:0,tip:"A wildlife sanctuary next to the university. How do students get there, and when is it worth going?",votes:0,sample:true},
+    {id:"g6",name:"Departmental libraries and labs",area:"Your department",cat:"Study",price:0,tip:"Many departments have their own reading space and wifi. Add yours: name the department and the best hours.",votes:0,sample:true}
+  ];
+  var S={spots:SEED.slice(),saved:[],voted:[],ev:{views:0,filters:0,searches:0,votes:0,saves:0,adds:0}};
+  var F={needs:{},cat:"All",q:"",maxPrice:3,view:"discover"};
+  try{var raw=localStorage.getItem(KEY);if(raw){var p=JSON.parse(raw);if(p&&p.spots){S=p}}}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+  var $=function(s,r){return (r||document).querySelector(s)};
+  var main=$("#main");
+  var NEEDS=[["quiet","Quiet"],["outlets","Has outlets"],["late","Open late"],["group","Group-friendly"]];
+  var CATS=["All","Study","Food","Chill"];
+  function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove("show")},1800)}
+  function dollars(n){return new Array(n+1).join("$")}
+
+  function matches(s){
+    for(var k in F.needs){if(F.needs[k]&&!s[k])return false}
+    if(F.cat!=="All"&&s.cat!==F.cat)return false;
+    if(s.price>F.maxPrice)return false;
+    if(F.q){var h=(s.name+" "+s.area+" "+s.tip).toLowerCase();if(h.indexOf(F.q.toLowerCase())<0)return false}
+    return true;
+  }
+  function card(s){
+    var v=S.voted.indexOf(s.id)>-1,sv=S.saved.indexOf(s.id)>-1;
+    var facts=s.sample?'<span class="fact">Details not confirmed yet. Add a spot with what you know.</span>':NEEDS.map(function(n){return '<span class="fact'+(s[n[0]]?' on':'')+'">'+(s[n[0]]?'':'No ')+n[1].toLowerCase()+'</span>'}).join("");
+    return '<article class="spot"><div><h3>'+esc(s.name)+(s.sample?'<span class="sample">needs details</span>':'')+'</h3><div class="where">'+esc(s.area)+' · '+esc(s.cat)+(s.price?' · '+dollars(s.price):'')+'</div></div>'+
+      '<div class="acts"><button class="act" data-vote="'+s.id+'" aria-pressed="'+v+'" aria-label="Upvote '+esc(s.name)+'">▲ '+s.votes+'</button><button class="act" data-save="'+s.id+'" aria-pressed="'+sv+'">'+(sv?'Saved':'Save')+'</button></div>'+
+      '<p class="tip">'+esc(s.tip)+'</p><div class="facts">'+facts+'</div></article>';
+  }
+  function renderDiscover(){
+    var list=S.spots.filter(matches).sort(function(a,b){return b.votes-a.votes});
+    var needs=NEEDS.map(function(n){return '<button class="chip" data-need="'+n[0]+'" aria-pressed="'+!!F.needs[n[0]]+'">'+n[1]+'</button>'}).join("");
+    var cats=CATS.map(function(c){return '<option'+(c===F.cat?' selected':'')+'>'+c+'</option>'}).join("");
+    var prices=[1,2,3].map(function(n){return '<option value="'+n+'"'+(n===F.maxPrice?' selected':'')+'>Up to '+dollars(n)+'</option>'}).join("");
+    main.innerHTML=
+      '<div class="need" role="group" aria-label="What do you need">'+needs+'</div>'+
+      '<div class="bar"><input id="q" type="search" placeholder="Search places or tips" value="'+esc(F.q)+'" aria-label="Search"><select id="cat" aria-label="Category">'+cats+'</select><select id="price" aria-label="Price">'+prices+'</select></div>'+
+      '<details class="add"><summary>Know a good spot? Add it</summary><form id="addForm" novalidate>'+
+        '<label>Name<input name="name" maxlength="60" required></label>'+
+        '<label>Where is it?<input name="area" maxlength="60" required></label>'+
+        '<label>Category<select name="cat"><option>Study</option><option>Food</option><option>Chill</option></select></label>'+
+        '<label>Price<select name="price"><option value="1">$</option><option value="2">$$</option><option value="3">$$$</option></select></label>'+
+        '<div class="checks">'+NEEDS.map(function(n){return '<label><input type="checkbox" name="'+n[0]+'"> '+n[1]+'</label>'}).join("")+'</div>'+
+        '<label>One tip for the next student<textarea name="tip" rows="2" maxlength="160" required></textarea></label>'+
+        '<div class="err" id="err"></div><button class="primary" type="submit">Add spot</button></form></details>'+
+      '<div id="list">'+(list.length?list.map(card).join(""):'<div class="empty">No spots match all of that. Turn off a filter, or add the place you wish existed.</div>')+'</div>';
+    var q=$("#q");
+    q.addEventListener("input",function(){F.q=q.value;clearTimeout(renderDiscover.t);renderDiscover.t=setTimeout(function(){if(F.q){S.ev.searches++;save()}var pos=q.selectionStart;renderDiscover();var n=$("#q");n.focus();n.setSelectionRange(pos,pos)},350)});
+    $("#cat").addEventListener("change",function(e){F.cat=e.target.value;S.ev.filters++;save();renderDiscover()});
+    $("#price").addEventListener("change",function(e){F.maxPrice=+e.target.value;S.ev.filters++;save();renderDiscover()});
+    $("#addForm").addEventListener("submit",onAdd);
+  }
+  function renderSaved(){
+    var list=S.spots.filter(function(s){return S.saved.indexOf(s.id)>-1});
+    main.innerHTML='<h2>Saved</h2>'+(list.length?list.map(card).join(""):'<div class="empty">Nothing saved yet. Tap Save on a spot in Discover to keep it here.</div>');
+  }
+  function pct(a,b){return b?Math.min(100,Math.round(a/b*100)):0}
+  function renderInsights(){
+    var e=S.ev,mine=S.spots.filter(function(s){return !s.sample}).length;
+    var engaged=e.votes+e.saves;
+    function row(l,n,max){return '<div class="row"><span>'+l+'</span><div class="track"><div class="fill" style="width:'+pct(n,max)+'%"></div></div><span>'+n+'</span></div>'}
+    var top=Math.max(e.views,1);
+    main.innerHTML='<h2>Insights</h2><p class="note">Every action in this app is counted in your browser. This is the instrumentation a PM would read to decide what to build next.</p>'+
+      '<div class="stats"><div class="stat"><b>'+e.views+'</b><span>Discover views</span></div><div class="stat"><b>'+pct(e.filters+e.searches>0?1:0,1)+'%</b><span>Sessions that narrowed results</span></div><div class="stat"><b>'+engaged+'</b><span>Upvotes + saves</span></div><div class="stat"><b>'+mine+'</b><span>Spots you added</span></div></div>'+
+      '<div class="funnel"><h2>Activation funnel</h2>'+row("Viewed spots",e.views,top)+row("Filtered or searched",e.filters+e.searches,top)+row("Upvoted or saved",engaged,top)+row("Added a spot",e.adds,top)+'</div>'+
+      '<h2 style="margin-top:22px">What to watch</h2><p class="note">Activation: share of visitors who filter, then save or upvote. Contribution rate: visitors who add a spot (the supply side of this product). Week-1 return: students who come back after saving a place.</p>'+
+      '<button class="reset" id="reset">Reset all data</button>';
+    $("#reset").addEventListener("click",function(){var b=this;if(b.dataset.sure){S={spots:SEED.slice(),saved:[],voted:[],ev:{views:0,filters:0,searches:0,votes:0,saves:0,adds:0}};save();render();toast("Data reset")}else{b.dataset.sure="1";b.textContent="Tap again to confirm reset"}});
+  }
+  function onAdd(ev){
+    ev.preventDefault();var f=ev.target,d=new FormData(f),err=$("#err");
+    var name=(d.get("name")||"").trim(),area=(d.get("area")||"").trim(),tip=(d.get("tip")||"").trim();
+    if(!name||!area||!tip){err.textContent="Add a name, where it is, and one tip.";return}
+    var s={id:"u"+Date.now(),name:name,area:area,cat:d.get("cat"),price:+d.get("price"),tip:tip,votes:1,sample:false};
+    NEEDS.forEach(function(n){s[n[0]]=d.get(n[0])==="on"});
+    S.spots.push(s);S.voted.push(s.id);S.ev.adds++;save();toast("Spot added");renderDiscover();
+  }
+  function render(){
+    var v=F.view;
+    document.querySelectorAll("nav button").forEach(function(b){if(b.dataset.view===v)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
+    $("#savedCount").textContent=S.saved.length?"("+S.saved.length+")":"";
+    if(v==="saved")renderSaved();else if(v==="insights")renderInsights();else{S.ev.views++;save();renderDiscover()}
+  }
+  function go(v){F.view=v;if(location.hash!=="#"+v)location.hash=v;render()}
+  document.addEventListener("click",function(e){
+    var t=e.target.closest("button");if(!t)return;
+    if(t.dataset.view){go(t.dataset.view);return}
+    if(t.dataset.need){F.needs[t.dataset.need]=!F.needs[t.dataset.need];S.ev.filters++;save();renderDiscover();return}
+    var id=t.dataset.vote||t.dataset.save;if(!id)return;
+    var s=S.spots.filter(function(x){return x.id===id})[0];if(!s)return;
+    if(t.dataset.vote){var i=S.voted.indexOf(id);if(i>-1){S.voted.splice(i,1);s.votes--}else{S.voted.push(id);s.votes++;S.ev.votes++}}
+    else{var j=S.saved.indexOf(id);if(j>-1){S.saved.splice(j,1);toast("Removed from saved")}else{S.saved.push(id);S.ev.saves++;toast("Saved")}}
+    save();
+    var pos=window.scrollY;if(F.view==="saved")renderSaved();else renderDiscover();window.scrollTo(0,pos);
+    $("#savedCount").textContent=S.saved.length?"("+S.saved.length+")":"";
+  });
+  window.addEventListener("hashchange",function(){var h=location.hash.slice(1);if(h==="discover"||h==="saved"||h==="insights"){F.view=h;render()}});
+  var h0=location.hash.slice(1);if(h0==="saved"||h0==="insights")F.view=h0;
+  render();
+})();
+</script>
+</body>
+</html>
